@@ -302,3 +302,66 @@
         )
     )
 )
+
+(define-constant ERR-TRANSCRIPT-EXISTS (err u107))
+
+(define-map transcripts
+    {
+        student-id: uint,
+        semester: uint,
+        year: uint
+    }
+    {
+        hash: (buff 32)
+    }
+)
+
+(define-public (anchor-transcript
+        (student-id uint)
+        (semester uint)
+        (year uint)
+        (hash (buff 32))
+    )
+    (let (
+            (student-data (map-get? students { student-id: student-id }))
+            (existing (map-get? transcripts {
+                student-id: student-id,
+                semester: semester,
+                year: year
+            }))
+            (instructor-data (map-get? instructors { instructor: tx-sender }))
+        )
+        (asserts!
+            (or
+                (is-eq tx-sender CONTRACT-OWNER)
+                (and
+                    (is-some instructor-data)
+                    (get authorized (unwrap! instructor-data ERR-NOT-INSTRUCTOR))
+                )
+            )
+            ERR-NOT-AUTHORIZED
+        )
+        (asserts! (is-some student-data) ERR-STUDENT-NOT-FOUND)
+        (asserts! (is-none existing) ERR-TRANSCRIPT-EXISTS)
+        (map-set transcripts {
+            student-id: student-id,
+            semester: semester,
+            year: year
+        } {
+            hash: hash
+        })
+        (ok true)
+    )
+)
+
+(define-read-only (get-transcript
+        (student-id uint)
+        (semester uint)
+        (year uint)
+    )
+    (map-get? transcripts {
+        student-id: student-id,
+        semester: semester,
+        year: year
+    })
+)
