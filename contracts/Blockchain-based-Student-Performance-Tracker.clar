@@ -309,11 +309,9 @@
     {
         student-id: uint,
         semester: uint,
-        year: uint
+        year: uint,
     }
-    {
-        hash: (buff 32)
-    }
+    { hash: (buff 32) }
 )
 
 (define-public (anchor-transcript
@@ -327,7 +325,7 @@
             (existing (map-get? transcripts {
                 student-id: student-id,
                 semester: semester,
-                year: year
+                year: year,
             }))
             (instructor-data (map-get? instructors { instructor: tx-sender }))
         )
@@ -346,10 +344,9 @@
         (map-set transcripts {
             student-id: student-id,
             semester: semester,
-            year: year
-        } {
-            hash: hash
-        })
+            year: year,
+        } { hash: hash }
+        )
         (ok true)
     )
 )
@@ -362,6 +359,6 @@
     (map-get? transcripts {
         student-id: student-id,
         semester: semester,
-        year: year
+        year: year,
     })
 )
